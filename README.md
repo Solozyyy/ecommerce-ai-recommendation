@@ -77,7 +77,6 @@ python -m uvicorn main:app --host 0.0.0.0 --port 8017
 - **Training**: 80k user-product interactions
 - **Users**: 900+ customers
 
-## 🎓 Project Info
 
-Đồ án môn Kiểm Thử và Triển Khai Phần Mềm (KTTKPM)  
+
 Khoa Công Nghệ Thông Tin - ĐHQG TP.HCM
