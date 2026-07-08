@@ -1,0 +1,511 @@
+{% extends "gateway_app/staff_base.html" %}
+{% load static %}
+
+{% block staff_title %}Quản lý {{ category_name }}{% endblock %}
+{% block staff_heading %}Quản lý {{ category_name }}{% endblock %}
+
+{% block staff_content %}
+<section class="staff-panel">
+  <div class="panel-head">
+    <h2>Danh sách sản phẩm - {{ category_name }}</h2>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <span class="status-msg" id="productCount">{{ products|length }} sản phẩm</span>
+      <button class="btn-primary" onclick="openAddModal()">+ Thêm sản phẩm</button>
+    </div>
+  </div>
+
+  <div id="tableContainer">
+    <!-- Table will be generated dynamically -->
+  </div>
+</section>
+
+<!-- Modal for Add/Edit Product -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm sản phẩm mới</h3>
+      <span class="close" onclick="closeModal()">&times;</span>
+    </div>
+    <form id="productForm" onsubmit="saveProduct(event)">
+      <input type="hidden" id="productId" name="id">
+      <input type="hidden" id="productType" name="type">
+      
+      <!-- Common fields -->
+      <div class="form-group">
+        <label for="productName">Tên sản phẩm *</label>
+        <input type="text" id="productName" name="name" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productPrice">Giá (VND) *</label>
+          <input type="number" id="productPrice" name="price" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="productStock">Tồn kho *</label>
+          <input type="number" id="productStock" name="stock" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="productDescription">Mô tả</label>
+        <textarea id="productDescription" name="description" rows="3"></textarea>
+      </div>
+
+      <!-- Dynamic fields container -->
+      <div id="dynamicFields"></div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn-save">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.btn-primary {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: #0056b3;
+}
+
+.btn-edit {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+.btn-edit:hover {
+  background: #218838;
+}
+
+.btn-delete {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #c82333;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.data-table th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #333;
+}
+
+.data-table tr:hover {
+  background: #f5f5f5;
+}
+
+/* Modal Styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background-color: #fefefe;
+  margin: 3% auto;
+  padding: 0;
+  border: 1px solid #888;
+  border-radius: 8px;
+  width: 700px;
+  max-width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  padding: 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+}
+
+.close {
+  color: #aaa;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: #000;
+}
+
+#productForm {
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+  flex: 1;
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+}
+
+.btn-cancel {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-cancel:hover {
+  background: #5a6268;
+}
+
+.btn-save {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-save:hover {
+  background: #218838;
+}
+</style>
+
+<script src="{% static 'gateway_app/product_fields.js' %}"></script>
+<script>
+const CATEGORY_SLUG = '{{ category_slug }}';
+const PRODUCTS_DATA = {{ products_json|safe }};
+let currentConfig = null;
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+  currentConfig = PRODUCT_FIELDS[CATEGORY_SLUG];
+  if (!currentConfig) {
+    console.error('Category config not found for:', CATEGORY_SLUG);
+    return;
+  }
+  
+  renderTable();
+});
+
+function renderTable() {
+  const container = document.getElementById('tableContainer');
+  const columns = currentConfig.tableColumns;
+  
+  let html = '<table class="data-table"><thead><tr>';
+  
+  // Table headers
+  columns.forEach(col => {
+    html += `<th>${col}</th>`;
+  });
+  html += '<th>Hành động</th></tr></thead><tbody>';
+  
+  // Table rows
+  if (PRODUCTS_DATA && PRODUCTS_DATA.length > 0) {
+    PRODUCTS_DATA.forEach(p => {
+      html += `<tr data-id="${p.id}">`;
+      html += `<td>${p.id}</td>`;
+      html += `<td>${p.name || '--'}</td>`;
+      
+      // Dynamic columns based on category
+      currentConfig.specificFields.forEach(field => {
+        let value = p.details && p.details[field.name] ? p.details[field.name] : '--';
+        if (field.type === 'date' && value !== '--') {
+          value = new Date(value).toLocaleDateString('vi-VN');
+        }
+        html += `<td>${value}</td>`;
+      });
+      
+      html += `<td>
+        <button class="btn-edit" onclick="openEditModal(${p.id})">Sửa</button>
+        <button class="btn-delete" onclick="deleteProduct(${p.id}, '${escapeHtml(p.name)}')">Xóa</button>
+      </td>`;
+      html += '</tr>';
+    });
+  } else {
+    html += `<tr><td colspan="${columns.length + 1}">Không có sản phẩm nào.</td></tr>`;
+  }
+  
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function renderDynamicFields(productData = null) {
+  const container = document.getElementById('dynamicFields');
+  let html = '';
+  
+  currentConfig.specificFields.forEach(field => {
+    const value = productData && productData.details ? (productData.details[field.name] || '') : '';
+    
+    html += '<div class="form-group">';
+    html += `<label for="field_${field.name}">${field.label}${field.required ? ' *' : ''}</label>`;
+    
+    if (field.type === 'textarea') {
+      html += `<textarea id="field_${field.name}" name="${field.name}" ${field.required ? 'required' : ''}>${value}</textarea>`;
+    } else if (field.type === 'select') {
+      html += `<select id="field_${field.name}" name="${field.name}" ${field.required ? 'required' : ''}>`;
+      html += '<option value="">-- Chọn --</option>';
+      field.options.forEach(opt => {
+        html += `<option value="${opt}" ${value === opt ? 'selected' : ''}>${opt}</option>`;
+      });
+      html += '</select>';
+    } else {
+      html += `<input type="${field.type}" id="field_${field.name}" name="${field.name}" ${field.required ? 'required' : ''} ${field.maxLength ? `maxlength="${field.maxLength}"` : ''} value="${value}">`;
+    }
+    
+    html += '</div>';
+  });
+  
+  container.innerHTML = html;
+}
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = `Thêm ${currentConfig.name} mới`;
+  document.getElementById('productForm').reset();
+  document.getElementById('productId').value = '';
+  document.getElementById('productType').value = currentConfig.typeSlug;
+  renderDynamicFields();
+  document.getElementById('productModal').style.display = 'block';
+}
+
+function openEditModal(productId) {
+  const product = PRODUCTS_DATA.find(p => p.id === productId);
+  if (!product) return;
+  
+  document.getElementById('modalTitle').textContent = `Sửa ${currentConfig.name}`;
+  document.getElementById('productId').value = productId;
+  document.getElementById('productName').value = product.name || '';
+  document.getElementById('productPrice').value = product.price || '';
+  document.getElementById('productStock').value = product.stock || '';
+  document.getElementById('productDescription').value = product.description || '';
+  
+  renderDynamicFields(product);
+  document.getElementById('productModal').style.display = 'block';
+}
+
+function closeModal() {
+  document.getElementById('productModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+  const modal = document.getElementById('productModal');
+  if (event.target == modal) {
+    closeModal();
+  }
+}
+
+async function saveProduct(event) {
+  event.preventDefault();
+  
+  const productId = document.getElementById('productId').value;
+  const isEdit = !!productId;
+  
+  const formData = {
+    name: document.getElementById('productName').value,
+    price: parseFloat(document.getElementById('productPrice').value),
+    stock: parseInt(document.getElementById('productStock').value),
+    description: document.getElementById('productDescription').value,
+    category: currentConfig.categoryId,
+    type: currentConfig.typeSlug
+  };
+  
+  // Add dynamic fields
+  currentConfig.specificFields.forEach(field => {
+    const elem = document.getElementById(`field_${field.name}`);
+    if (elem) {
+      let value = elem.value;
+      if (field.type === 'number') {
+        value = value ? parseInt(value) : null;
+      }
+      formData[field.name] = value;
+    }
+  });
+  
+  console.log('Sending data:', formData);
+  
+  try {
+    // Use window.location.origin to get absolute URL
+    const baseUrl = window.location.origin;
+    const url = isEdit 
+      ? `${baseUrl}/api/products/${productId}/`
+      : `${baseUrl}/api/products/`;
+    
+    const method = isEdit ? 'PUT' : 'POST';
+    
+    console.log('Calling URL:', url);
+    
+    const response = await fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      },
+      body: JSON.stringify(formData)
+    });
+    
+    console.log('Response status:', response.status);
+    console.log('Response headers:', response.headers);
+    
+    // Check if response has content
+    const contentType = response.headers.get('content-type');
+    let result = null;
+    
+    if (contentType && contentType.includes('application/json')) {
+      result = await response.json();
+      console.log('Response data:', result);
+    } else {
+      const text = await response.text();
+      console.log('Non-JSON response:', text);
+      
+      if (response.ok) {
+        alert(isEdit ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!');
+        closeModal();
+        location.reload();
+        return;
+      } else {
+        alert('Lỗi: Response không hợp lệ. Status: ' + response.status + '\n' + text);
+        return;
+      }
+    }
+    
+    if (response.ok) {
+      alert(isEdit ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!');
+      closeModal();
+      location.reload();
+    } else {
+      alert('Lỗi: ' + JSON.stringify(result));
+    }
+  } catch (error) {
+    console.error('Full error:', error);
+    alert('Lỗi kết nối: ' + error.message);
+  }
+}
+
+async function deleteProduct(productId, productName) {
+  if (!confirm(`Bạn có chắc muốn xóa sản phẩm "${productName}"?`)) {
+    return;
+  }
+  
+  try {
+    const baseUrl = window.location.origin;
+    const url = `${baseUrl}/api/products/${productId}/`;
+    
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      }
+    });
+    
+    if (response.ok || response.status === 204) {
+      alert('Xóa sản phẩm thành công!');
+      location.reload();
+    } else {
+      const text = await response.text();
+      alert('Lỗi khi xóa sản phẩm! Status: ' + response.status + '\n' + text);
+    }
+  } catch (error) {
+    alert('Lỗi kết nối: ' + error.message);
+  }
+}
+
+function escapeHtml(text) {
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return text.replace(/[&<>"']/g, m => map[m]);
+}
+</script>
+{% endblock %}

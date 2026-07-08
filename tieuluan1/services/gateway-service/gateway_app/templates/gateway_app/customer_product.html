@@ -1,0 +1,37 @@
+{% extends "gateway_app/customer_base.html" %}
+
+{% block title %}Chi tiết sản phẩm{% endblock %}
+
+{% block content %}
+<section id="detailRoot" data-domain="{{ product_domain }}" data-product-id="{{ product_id }}">
+  <div id="detailNotFound" class="empty-state hidden">Không tìm thấy sản phẩm.</div>
+
+  <div class="detail-layout">
+    <div class="detail-media">
+      <img id="detailMainImage" src="" alt="" class="hidden" />
+      <div id="detailImageFallback" class="product-fallback detail-fallback"></div>
+      <div id="detailThumbs" class="thumb-row"></div>
+    </div>
+
+    <div class="detail-info">
+      <h1 id="detailName"></h1>
+      <p id="detailBrand" class="detail-brand"></p>
+      <p id="detailPrice" class="detail-price"></p>
+      <p id="detailStatus" class="detail-status"></p>
+
+      <div id="detailVariantRow" class="variant-row"></div>
+
+      <div class="detail-meta">
+        <p>Tồn kho: <strong id="detailMetaStock">--</strong></p>
+        <p>Ngày tạo: <span id="detailMetaCreated">--</span></p>
+        <p>Cập nhật: <span id="detailMetaUpdated">--</span></p>
+      </div>
+
+      <div id="detailDescription" class="detail-desc"></div>
+      <div id="detailSpecs" class="detail-specs"></div>
+
+      <button id="detailAddCartBtn" class="solid-btn" type="button">Thêm vào giỏ hàng</button>
+    </div>
+  </div>
+</section>
+{% endblock %}

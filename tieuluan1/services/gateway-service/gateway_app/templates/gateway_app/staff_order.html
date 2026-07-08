@@ -1,0 +1,70 @@
+{% extends "gateway_app/staff_base.html" %}
+
+{% block staff_title %}Quản lý Đơn hàng{% endblock %}
+{% block staff_heading %}Quản lý Đơn hàng{% endblock %}
+
+{% block staff_content %}
+<section class="staff-panel">
+  <div class="panel-head">
+    <h2>Danh sách đơn hàng</h2>
+    <span class="status-msg">{{ orders|length }} đơn hàng</span>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>User ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái</th>
+        <th>Ngày tạo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td>{{ o.id }}</td>
+        <td>{{ o.user_id }}</td>
+        <td>{{ o.username|default:"--" }}</td>
+        <td>{{ o.email|default:"--" }}</td>
+        <td>{{ o.total_price|floatformat:0 }} đ</td>
+        <td>
+          <span class="badge badge-{% if o.status == 'completed' %}success{% elif o.status == 'pending' %}warning{% else %}info{% endif %}">
+            {{ o.status }}
+          </span>
+        </td>
+        <td>{{ o.created_at|date:"d/m/Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7">Chưa có đơn hàng nào.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<style>
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.badge-success {
+  background-color: #d4edda;
+  color: #155724;
+}
+.badge-warning {
+  background-color: #fff3cd;
+  color: #856404;
+}
+.badge-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+</style>
+{% endblock %}

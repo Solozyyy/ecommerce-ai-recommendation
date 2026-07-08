@@ -1,0 +1,419 @@
+{% extends "gateway_app/staff_base.html" %}
+
+{% block staff_title %}Quản lý {{ category_name }}{% endblock %}
+{% block staff_heading %}Quản lý {{ category_name }}{% endblock %}
+
+{% block staff_content %}
+<section class="staff-panel">
+  <div class="panel-head">
+    <h2>Danh sách sản phẩm - {{ category_name }}</h2>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <span class="status-msg">{{ products|length }} sản phẩm</span>
+      <button class="btn-primary" onclick="openAddModal()">+ Thêm sản phẩm</button>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tên sản phẩm</th>
+        <th>Brand</th>
+        <th>Giá (VND)</th>
+        <th>Tồn kho</th>
+        <th>Bảo hành (tháng)</th>
+        <th>Model</th>
+        <th>Hành động</th>
+      </tr>
+    </thead>
+    <tbody id="productTableBody">
+      {% for p in products %}
+      <tr data-id="{{ p.id }}">
+        <td>{{ p.id }}</td>
+        <td>{{ p.name|default:"--" }}</td>
+        <td>{{ p.details.brand|default:"--" }}</td>
+        <td>{{ p.price|floatformat:0 }}</td>
+        <td>{{ p.stock|default:"0" }}</td>
+        <td>{{ p.details.warranty|default:"--" }}</td>
+        <td>{{ p.details.model|default:"--" }}</td>
+        <td>
+          <button class="btn-edit" onclick='editProduct({{ p.id }}, "{{ p.name|escapejs }}", {{ p.price }}, {{ p.stock }}, "{{ p.description|default:""|escapejs }}", "{{ p.details.brand|default:""|escapejs }}", "{{ p.details.model|default:""|escapejs }}", {{ p.details.warranty|default:"null" }}, "{{ p.details.power|default:""|escapejs }}")'>Sửa</button>
+          <button class="btn-delete" onclick="deleteProduct({{ p.id }}, '{{ p.name|escapejs }}')">Xóa</button>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8">Không có sản phẩm nào.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<!-- Modal for Add/Edit Product -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm sản phẩm mới</h3>
+      <span class="close" onclick="closeModal()">&times;</span>
+    </div>
+    <form id="productForm" onsubmit="saveProduct(event)">
+      <input type="hidden" id="productId" name="id">
+      <input type="hidden" id="productType" name="type" value="{{ category_slug }}">
+      
+      <div class="form-group">
+        <label for="productName">Tên sản phẩm *</label>
+        <input type="text" id="productName" name="name" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productPrice">Giá (VND) *</label>
+          <input type="number" id="productPrice" name="price" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="productStock">Tồn kho *</label>
+          <input type="number" id="productStock" name="stock" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="productDescription">Mô tả</label>
+        <textarea id="productDescription" name="description" rows="3"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productBrand">Brand</label>
+          <input type="text" id="productBrand" name="brand">
+        </div>
+        <div class="form-group">
+          <label for="productModel">Model</label>
+          <input type="text" id="productModel" name="model">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productWarranty">Bảo hành (tháng)</label>
+          <input type="number" id="productWarranty" name="warranty">
+        </div>
+        <div class="form-group">
+          <label for="productPower">Công suất</label>
+          <input type="text" id="productPower" name="power" placeholder="VD: 65W">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn-save">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.btn-primary {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: #0056b3;
+}
+
+.btn-edit {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+.btn-edit:hover {
+  background: #218838;
+}
+
+.btn-delete {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #c82333;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.data-table th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #333;
+}
+
+.data-table tr:hover {
+  background: #f5f5f5;
+}
+
+/* Modal Styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background-color: #fefefe;
+  margin: 5% auto;
+  padding: 0;
+  border: 1px solid #888;
+  border-radius: 8px;
+  width: 600px;
+  max-width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  padding: 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+}
+
+.close {
+  color: #aaa;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: #000;
+}
+
+#productForm {
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+  flex: 1;
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+}
+
+.btn-cancel {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-cancel:hover {
+  background: #5a6268;
+}
+
+.btn-save {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-save:hover {
+  background: #218838;
+}
+</style>
+
+<script>
+const CATEGORY_SLUG = '{{ category_slug }}';
+const CATEGORY_ID = {{ products.0.category|default:1 }};
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Thêm sản phẩm mới';
+  document.getElementById('productForm').reset();
+  document.getElementById('productId').value = '';
+  document.getElementById('productType').value = CATEGORY_SLUG;
+  document.getElementById('productModal').style.display = 'block';
+}
+
+function editProduct(productId, name, price, stock, description, brand, model, warranty, power) {
+  document.getElementById('modalTitle').textContent = 'Sửa sản phẩm';
+  document.getElementById('productId').value = productId;
+  document.getElementById('productName').value = name;
+  document.getElementById('productPrice').value = price;
+  document.getElementById('productStock').value = stock;
+  document.getElementById('productDescription').value = description;
+  document.getElementById('productBrand').value = brand;
+  document.getElementById('productModel').value = model;
+  document.getElementById('productWarranty').value = warranty || '';
+  document.getElementById('productPower').value = power;
+  document.getElementById('productModal').style.display = 'block';
+}
+
+function closeModal() {
+  document.getElementById('productModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('productModal');
+  if (event.target == modal) {
+    closeModal();
+  }
+}
+
+async function saveProduct(event) {
+  event.preventDefault();
+  
+  const productId = document.getElementById('productId').value;
+  const isEdit = !!productId;
+  
+  const formData = {
+    name: document.getElementById('productName').value,
+    price: parseFloat(document.getElementById('productPrice').value),
+    stock: parseInt(document.getElementById('productStock').value),
+    description: document.getElementById('productDescription').value,
+    category: CATEGORY_ID,
+    type: CATEGORY_SLUG,
+    brand: document.getElementById('productBrand').value,
+    model: document.getElementById('productModel').value,
+    warranty: parseInt(document.getElementById('productWarranty').value) || null,
+    power: document.getElementById('productPower').value
+  };
+  
+  try {
+    const url = isEdit 
+      ? `/api/products/${productId}`
+      : '/api/products/';
+    
+    const method = isEdit ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      },
+      body: JSON.stringify(formData)
+    });
+    
+    if (response.ok) {
+      alert(isEdit ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!');
+      closeModal();
+      location.reload();
+    } else {
+      const error = await response.json();
+      alert('Lỗi: ' + JSON.stringify(error));
+    }
+  } catch (error) {
+    alert('Lỗi kết nối: ' + error.message);
+  }
+}
+
+async function deleteProduct(productId, productName) {
+  if (!confirm(`Bạn có chắc muốn xóa sản phẩm "${productName}"?`)) {
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/api/products/${productId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      }
+    });
+    
+    if (response.ok) {
+      alert('Xóa sản phẩm thành công!');
+      location.reload();
+    } else {
+      alert('Lỗi khi xóa sản phẩm!');
+    }
+  } catch (error) {
+    alert('Lỗi kết nối: ' + error.message);
+  }
+}
+</script>
+{% endblock %}

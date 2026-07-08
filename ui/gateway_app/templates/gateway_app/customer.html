@@ -1,0 +1,31 @@
+{% extends "gateway_app/customer_base.html" %}
+
+{% block title %}Bảng điều khiển Khách hàng{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+  <div>
+    <p class="hero-kicker">Không cần đăng nhập để xem sản phẩm</p>
+    <h1>Bảng điều khiển khách hàng</h1>
+    <p>Khám phá sản phẩm mới theo từng danh mục. Thêm vào giỏ hàng yêu cầu đăng nhập hoặc đăng ký.</p>
+  </div>
+  <a class="hero-link" href="/customer-ui/for-you/">Dành cho bạn</a>
+</section>
+
+<section class="segment-wrap" id="dashboardCategorySwitch">
+  <button class="segment-btn active" type="button" data-category="1">Điện tử</button>
+  <button class="segment-btn" type="button" data-category="2">Sách</button>
+  <button class="segment-btn" type="button" data-category="3">Thời trang</button>
+  <button class="segment-btn" type="button" data-category="4">Mỹ phẩm</button>
+</section>
+
+<section class="section-head">
+  <h2 id="dashboardTitle">Sản phẩm điện tử mới nhất</h2>
+  <a id="dashboardViewAll" class="inline-link" href="/customer-ui/search/?category=1">Xem tất cả</a>
+</section>
+
+<section>
+  <div id="dashboardGrid" class="product-grid"></div>
+  <div id="dashboardEmpty" class="empty-state hidden">Không có sản phẩm nào trong danh mục này.</div>
+</section>
+{% endblock %}

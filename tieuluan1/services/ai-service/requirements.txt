@@ -1,0 +1,40 @@
+# FastAPI & Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+python-multipart==0.0.6
+
+# Database Drivers
+neo4j==5.16.0
+psycopg2-binary==2.9.9
+mysql-connector-python==8.3.0
+
+# Redis client (sync + async)
+redis[hiredis]==5.0.1
+
+# ML & Data Processing
+# Note: RNN models require TensorFlow (not just tflite-runtime) 
+# due to FlexDelegate for SELECT_TF_OPS. However, the converted
+# .tflite model is 10× smaller (53KB vs 505KB .weights.h5)
+tensorflow==2.15.0
+numpy==1.24.3
+pandas==2.1.4
+scikit-learn==1.4.0
+
+# HTTP Clients
+httpx==0.26.0
+requests==2.31.0
+
+# Utilities
+python-dotenv==1.0.0
+
+# Vector Database & Embeddings (PHASE 1 - Task 1.2)
+sentence-transformers==2.3.1
+chromadb==0.4.22
+
+# LLM Integration (PHASE 2 - Task 2.2)
+google-generativeai==0.8.3
+
+# Fix protobuf conflict: TensorFlow 2.15.0 needs <5.0, Gemini needs <6.0
+# Install TensorFlow 2.15.0 first, then force protobuf 4.25.x
+protobuf==4.25.5

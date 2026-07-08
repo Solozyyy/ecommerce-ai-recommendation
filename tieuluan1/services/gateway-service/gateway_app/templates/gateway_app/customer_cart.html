@@ -1,0 +1,101 @@
+{% extends "gateway_app/customer_base.html" %}
+
+{% block title %}Giỏ hàng{% endblock %}
+
+{% block content %}
+<section class="section-head">
+  <h2>Giỏ hàng của bạn</h2>
+  <p id="cartCustomerLabel" class="section-meta"></p>
+</section>
+
+<div id="cartAuthGate" class="auth-gate hidden">
+  <p>Bạn cần đăng nhập để xem giỏ hàng.</p>
+  <button id="cartAuthBtn" class="solid-btn" type="button">Đăng nhập / Đăng ký</button>
+</div>
+
+<div id="cartContent" class="hidden">
+  <div class="cart-layout">
+    <div class="cart-col">
+      <div id="cartList"></div>
+      <div id="cartEmpty" class="empty-state hidden">Giỏ hàng trống.</div>
+
+      <div id="cartSummaryBar" class="cart-summary hidden">
+        <p>Tổng tiền hàng: <strong id="cartSubtotal">0 VND</strong></p>
+        <p id="cartMeta" class="cart-meta-text"></p>
+        <p id="cartShippingFee"></p>
+        <p class="cart-grand">Tổng thanh toán: <strong id="cartGrandTotal">0 VND</strong></p>
+      </div>
+    </div>
+
+    <div class="cart-col checkout-col">
+      <div class="checkout-panel">
+        <h3>Thông tin đặt hàng</h3>
+
+        <div class="customer-summary">
+          <p>Họ tên: <strong id="customerSummaryName">--</strong></p>
+          <p>Email: <strong id="customerSummaryEmail">--</strong></p>
+          <p>Điện thoại: <strong id="customerSummaryPhone">--</strong></p>
+        </div>
+
+        <div class="delivery-modes">
+          <label class="delivery-mode-card">
+            <input type="radio" name="delivery_mode" value="delivery" checked />
+            <span>Giao hàng tận nơi</span>
+          </label>
+          <label class="delivery-mode-card">
+            <input type="radio" name="delivery_mode" value="pickup" />
+            <span>Nhận tại cửa hàng</span>
+          </label>
+        </div>
+
+        <div id="deliveryAddressFields">
+          <label>Tên người nhận</label>
+          <input id="checkoutRecipientName" type="text" placeholder="Nhập tên người nhận" />
+
+          <label>Số điện thoại</label>
+          <input id="checkoutPhone" type="text" placeholder="0900000000" />
+
+          <label>Địa chỉ</label>
+          <input id="checkoutAddressLine" type="text" placeholder="Số nhà, tên đường" />
+
+          <label>Quận/Huyện</label>
+          <input id="checkoutDistrict" type="text" placeholder="Quận/Huyện" />
+
+          <label>Tỉnh/Thành phố</label>
+          <input id="checkoutCity" type="text" placeholder="Tỉnh/Thành phố" />
+
+          <label>Ghi chú</label>
+          <input id="checkoutNotes" type="text" placeholder="Ghi chú giao hàng (tuỳ chọn)" />
+        </div>
+
+        <label>Phương thức vận chuyển</label>
+        <select id="shippingMethodSelect">
+          <option value="standard">Tiêu chuẩn (30,000 VND)</option>
+          <option value="express">Nhanh (45,000 VND)</option>
+          <option value="pickup">Nhận tại cửa hàng (0 VND)</option>
+        </select>
+
+        <label>Phương thức thanh toán</label>
+        <div class="payment-methods">
+          <label><input type="radio" name="payment_method" value="card" checked /> Thẻ ngân hàng</label>
+          <label><input type="radio" name="payment_method" value="cash" /> Tiền mặt</label>
+          <label><input type="radio" name="payment_method" value="momo" /> MoMo</label>
+        </div>
+
+        <p id="checkoutNotice" class="auth-message hidden"></p>
+        <button id="checkoutBtn" class="solid-btn" type="button">Đặt hàng</button>
+      </div>
+
+      <div class="history-panel">
+        <h4>Đơn thanh toán gần nhất</h4>
+        <p>Trạng thái: <strong id="latestPaymentStatus">--</strong></p>
+        <p id="latestPaymentMeta" class="history-meta"></p>
+
+        <h4>Đơn vận chuyển gần nhất</h4>
+        <p>Trạng thái: <strong id="latestShipmentStatus">--</strong></p>
+        <p id="latestShipmentMeta" class="history-meta"></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "gateway_app/staff_base.html" %}
+
+{% block staff_title %}Quản lý Vận chuyển{% endblock %}
+{% block staff_heading %}Quản lý Vận chuyển{% endblock %}
+
+{% block staff_content %}
+<section class="staff-panel">
+  <div class="panel-head">
+    <h2>Danh sách vận chuyển</h2>
+    <span class="status-msg">{{ shipments|length }} vận chuyển</span>
+  </div>
+
+  {% if shipments %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Shipment ID</th>
+        <th>Order ID</th>
+        <th>Username</th>
+        <th>Địa chỉ</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái vận chuyển</th>
+        <th>Trạng thái đơn hàng</th>
+        <th>Ngày gửi</th>
+        <th>Ngày giao</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in shipments %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.order_id }}</td>
+        <td>{{ s.username|default:"--" }}</td>
+        <td>{{ s.address|truncatewords:10 }}</td>
+        <td>{{ s.total_price|floatformat:0 }} đ</td>
+        <td>
+          <span class="badge badge-{% if s.status == 'delivered' %}success{% elif s.status == 'shipped' %}info{% else %}warning{% endif %}">
+            {{ s.status }}
+          </span>
+        </td>
+        <td>
+          <span class="badge badge-{% if s.order_status == 'completed' %}success{% elif s.order_status == 'pending' %}warning{% else %}info{% endif %}">
+            {{ s.order_status }}
+          </span>
+        </td>
+        <td>{% if s.shipped_at %}{{ s.shipped_at|date:"d/m/Y H:i" }}{% else %}--{% endif %}</td>
+        <td>{% if s.delivered_at %}{{ s.delivered_at|date:"d/m/Y H:i" }}{% else %}--{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>Chưa có vận chuyển nào trong hệ thống.</p>
+    <p class="help-text">Vận chuyển sẽ được tạo tự động khi khách hàng checkout đơn hàng.</p>
+  </div>
+  {% endif %}
+</section>
+
+<style>
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.badge-success {
+  background-color: #d4edda;
+  color: #155724;
+}
+.badge-warning {
+  background-color: #fff3cd;
+  color: #856404;
+}
+.badge-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  color: #666;
+}
+.empty-state p {
+  margin: 10px 0;
+}
+.help-text {
+  font-size: 14px;
+  color: #999;
+}
+</style>
+{% endblock %}

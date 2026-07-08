@@ -1,0 +1,30 @@
+{% extends "gateway_app/customer_base.html" %}
+
+{% block title %}Dành cho bạn{% endblock %}
+
+{% block content %}
+<section class="section-head">
+  <h2 id="forYouTitle">Dành cho bạn</h2>
+  <p id="forYouSubtitle" class="section-meta">Những sản phẩm được chọn riêng cho bạn</p>
+</section>
+
+<section id="forYouLoading" class="loading-state">
+  <div class="spinner"></div>
+  <p>Đang tìm sản phẩm phù hợp với bạn...</p>
+</section>
+
+<section id="forYouContent" style="display:none;">
+  <div id="forYouGrid" class="product-grid"></div>
+  <div id="forYouEmpty" class="empty-state hidden">Không có gợi ý sản phẩm nào phù hợp lúc này.</div>
+</section>
+
+<section id="forYouGuestMessage" class="guest-message" style="display:none;">
+  <div class="guest-message-card">
+    <h3>Khám phá sản phẩm</h3>
+    <p>Đăng nhập để nhận được gợi ý sản phẩm được cá nhân hóa dựa trên sở thích của bạn!</p>
+    <p class="guest-message-sub">Hiện tại chúng tôi đang hiển thị các sản phẩm phổ biến và mới nhất.</p>
+  </div>
+</section>
+
+<script src="/static/gateway_app/for_you.js?v=20260612-match-dashboard"></script>
+{% endblock %}

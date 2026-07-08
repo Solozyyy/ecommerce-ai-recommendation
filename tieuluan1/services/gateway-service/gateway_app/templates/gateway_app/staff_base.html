@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block staff_title %}Quản trị nhân viên{% endblock %}</title>
+  <link rel="stylesheet" href="/static/gateway_app/staff.css" />
+</head>
+<body class="staff-shell">
+  <aside class="staff-sidebar">
+    <a class="sidebar-brand" href="/staff-ui/">dkstore admin</a>
+    <p class="sidebar-note">Bảng điều khiển quản trị dữ liệu cửa hàng</p>
+
+    <nav class="sidebar-nav">
+      <a class="sidebar-link {% if active_menu == 'dashboard' %}active{% endif %}" href="/staff-ui/">Dashboard</a>
+      
+      <div class="nav-section">Sản phẩm</div>
+      <a class="sidebar-link {% if active_menu == 'electronics' %}active{% endif %}" href="/staff-ui/electronics/">Quản lý Electronics</a>
+      <a class="sidebar-link {% if active_menu == 'books' %}active{% endif %}" href="/staff-ui/books/">Quản lý Books</a>
+      <a class="sidebar-link {% if active_menu == 'cosmetics' %}active{% endif %}" href="/staff-ui/cosmetics/">Quản lý Cosmetics</a>
+      <a class="sidebar-link {% if active_menu == 'fashion' %}active{% endif %}" href="/staff-ui/fashion/">Quản lý Fashion</a>
+      <a class="sidebar-link {% if active_menu == 'home_kitchen' %}active{% endif %}" href="/staff-ui/home_kitchen/">Quản lý Home & Kitchen</a>
+      <a class="sidebar-link {% if active_menu == 'sports' %}active{% endif %}" href="/staff-ui/sports/">Quản lý Sports</a>
+      <a class="sidebar-link {% if active_menu == 'toys' %}active{% endif %}" href="/staff-ui/toys/">Quản lý Toys</a>
+      <a class="sidebar-link {% if active_menu == 'food' %}active{% endif %}" href="/staff-ui/food/">Quản lý Food</a>
+      <a class="sidebar-link {% if active_menu == 'health_care' %}active{% endif %}" href="/staff-ui/health_care/">Quản lý Health Care</a>
+      <a class="sidebar-link {% if active_menu == 'office' %}active{% endif %}" href="/staff-ui/office/">Quản lý Office</a>
+      
+      <div class="nav-section">Khác</div>
+      <a class="sidebar-link {% if active_menu == 'customer' %}active{% endif %}" href="/staff-ui/customer/">Quản lý Customer</a>
+      <a class="sidebar-link {% if active_menu == 'order' %}active{% endif %}" href="/staff-ui/orders/">Quản lý Orders</a>
+      <a class="sidebar-link {% if active_menu == 'shipment' %}active{% endif %}" href="/staff-ui/shipments/">Quản lý Shipments</a>
+    </nav>
+  </aside>
+
+  <div class="staff-content">
+    <header class="staff-topbar">
+      <h1>{% block staff_heading %}Bảng điều khiển{% endblock %}</h1>
+      <div class="topbar-links">
+        <a href="/">Gateway Dashboard</a>
+        <a href="/customer-ui/" target="_blank" rel="noopener">Mở trang Customer</a>
+      </div>
+    </header>
+
+    <main class="staff-main">
+      {% block staff_content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

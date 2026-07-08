@@ -1,0 +1,148 @@
+{% extends "gateway_app/staff_base.html" %}
+
+{% block staff_title %}Dashboard Staff{% endblock %}
+{% block staff_heading %}Dashboard Staff{% endblock %}
+
+{% block staff_content %}
+<section class="staff-panel">
+  <div class="panel-head">
+    <h2>Tổng quan dữ liệu</h2>
+    <span class="status-msg">Dữ liệu được tổng hợp từ các service hiện tại</span>
+  </div>
+
+  <div class="stat-grid">
+    <article class="stat-card">
+      <p class="stat-title">Tổng sản phẩm</p>
+      <p class="stat-value">{{ stats.product_total }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Khách hàng</p>
+      <p class="stat-value">{{ stats.customer_count }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Đơn hàng</p>
+      <p class="stat-value">{{ stats.order_count }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Vận chuyển</p>
+      <p class="stat-value">{{ stats.shipment_count }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Electronics</p>
+      <p class="stat-value">{{ stats.electronics_count }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Books</p>
+      <p class="stat-value">{{ stats.books_count }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Fashion</p>
+      <p class="stat-value">{{ stats.fashion_count }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-title">Cosmetics</p>
+      <p class="stat-value">{{ stats.cosmetics_count }}</p>
+    </article>
+  </div>
+</section>
+
+<section class="staff-panel">
+  <div class="panel-head">
+    <h2>Điều hướng nhanh</h2>
+  </div>
+  <div class="quick-actions">
+    <a class="quick-link" href="/staff-ui/electronics/">Sang trang quản lý Electronics</a>
+    <a class="quick-link" href="/staff-ui/books/">Sang trang quản lý Books</a>
+    <a class="quick-link" href="/staff-ui/fashion/">Sang trang quản lý Fashion</a>
+    <a class="quick-link" href="/staff-ui/cosmetics/">Sang trang quản lý Cosmetics</a>
+    <a class="quick-link" href="/staff-ui/customer/">Sang trang quản lý Customer</a>
+    <a class="quick-link" href="/staff-ui/orders/">Sang trang quản lý Orders</a>
+    <a class="quick-link" href="/staff-ui/shipments/">Sang trang quản lý Shipments</a>
+  </div>
+</section>
+
+<section class="split-grid">
+  <article class="staff-panel">
+    <div class="panel-head">
+      <h3>Tỷ trọng sản phẩm theo danh mục</h3>
+    </div>
+
+    <div class="progress-wrap">
+      {% for row in stats.distribution %}
+      <div class="progress-row">
+        <span class="progress-label">{{ row.label }}</span>
+        <progress class="progress-track" max="100" value="{{ row.percent }}"></progress>
+        <span class="progress-value">{{ row.count }} ({{ row.percent }}%)</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <hr />
+    <p class="status-msg">Khách hàng: {{ stats.active_customers }}</p>
+  </article>
+
+  <article class="staff-panel">
+    <div class="panel-head">
+      <h3>Sản phẩm sắp hết hàng (&lt;= 5)</h3>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Danh mục</th>
+          <th>Tên</th>
+          <th>Hãng</th>
+          <th>Tồn kho</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in stats.low_stock_rows %}
+        <tr>
+          <td>{{ item.domain_label }}</td>
+          <td>{{ item.name|default:"--" }}</td>
+          <td>{{ item.brand|default:"--" }}</td>
+          <td>{{ item.stock_qty|default:"0" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">Hiện không có sản phẩm sắp hết hàng.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+</section>
+
+<section class="staff-panel">
+  <div class="panel-head">
+    <h3>20 sản phẩm mới nhất theo ID</h3>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Danh mục</th>
+        <th>Tên</th>
+        <th>Hãng</th>
+        <th>Giá</th>
+        <th>Tồn kho</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in stats.newest_rows %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.domain_label }}</td>
+        <td>{{ item.name|default:"--" }}</td>
+        <td>{{ item.brand|default:"--" }}</td>
+        <td>{{ item.price|default:"0" }}</td>
+        <td>{{ item.stock_qty|default:"0" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6">Chưa có dữ liệu sản phẩm.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

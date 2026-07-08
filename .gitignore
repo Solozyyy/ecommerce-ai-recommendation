@@ -1,0 +1,155 @@
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.manifest
+*.spec
+
+# ============================================
+# Virtual Environments
+# ============================================
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ============================================
+# Environment Variables (SENSITIVE)
+# ============================================
+.env
+*.env
+!.env.example
+
+# ============================================
+# Django
+# ============================================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+
+# ============================================
+# Jupyter Notebook
+# ============================================
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Training notebooks (large files, not needed for deployment)
+*train*.ipynb
+*model*.ipynb
+*checkpoint*.ipynb
+
+# ============================================
+# AI/ML - Model Weights (LARGE FILES)
+# ============================================
+*.h5
+*.hdf5
+*.weights.h5
+*.pkl
+*.pickle
+*.joblib
+*.ckpt
+*.pb
+*.pth
+*.tflite
+
+# ============================================
+# AI/ML - Training Data (LARGE FILES)
+# ============================================
+*.csv
+!*example*.csv
+*.json
+!package*.json
+!*config*.json
+!*settings*.json
+
+# ============================================
+# AI/ML - Training Logs & Results
+# ============================================
+logs/
+results/
+runs/
+tensorboard/
+mlruns/
+
+# ============================================
+# AI/ML - ChromaDB & Vector Databases
+# ============================================
+data/embeddings/
+*.chroma/
+chroma_data/
+
+# ============================================
+# Neo4j
+# ============================================
+neo4j_data/
+neo4j_logs/
+neo4j_import/
+
+# ============================================
+# Redis
+# ============================================
+redis_data/
+dump.rdb
+
+# ============================================
+# Docker
+# ============================================
+*.tar
+*.zip
+
+# ============================================
+# IDE
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ============================================
+# OS
+# ============================================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ============================================
+# Node.js (if any frontend)
+# ============================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================================
+# Sensitive Files
+# ============================================
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
+
+# ============================================
+# Temporary Files
+# ============================================
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*.swo

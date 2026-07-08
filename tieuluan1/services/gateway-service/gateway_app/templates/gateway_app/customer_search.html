@@ -1,0 +1,44 @@
+{% extends "gateway_app/customer_base.html" %}
+
+{% block title %}Tìm kiếm sản phẩm{% endblock %}
+
+{% block content %}
+<section class="section-head">
+  <h2 id="searchTitle">Kết quả tìm kiếm</h2>
+  <p id="searchSummary" class="section-meta"></p>
+</section>
+
+<section class="filter-bar">
+  <div id="searchCategoryChips" class="chip-row">
+    <button class="chip active" type="button" data-category="all">Tất cả</button>
+    <button class="chip" type="button" data-category="1">Điện tử</button>
+    <button class="chip" type="button" data-category="2">Sách</button>
+    <button class="chip" type="button" data-category="3">Thời trang</button>
+    <button class="chip" type="button" data-category="4">Mỹ phẩm</button>
+  </div>
+
+  <div id="searchSortChips" class="chip-row sort-row">
+    <button class="chip active" type="button" data-sort="relevant">Liên quan</button>
+    <button class="chip" type="button" data-sort="price-asc">Giá tăng dần</button>
+    <button class="chip" type="button" data-sort="price-desc">Giá giảm dần</button>
+    <button class="chip" type="button" data-sort="newest">Mới nhất</button>
+  </div>
+
+  <div class="brand-filter">
+    <input id="brandFilterInput" type="text" placeholder="Lọc theo thương hiệu..." />
+    <button id="applyBrandFilterBtn" type="button" class="top-btn">Lọc</button>
+  </div>
+</section>
+
+<section id="aiRecsPanel" style="display:none;">
+  <div class="section-head">
+    <h3>Gợi ý AI dành cho bạn</h3>
+  </div>
+  <div id="aiRecsGrid" class="product-grid ai-recs-grid"></div>
+</section>
+
+<section>
+  <div id="searchGrid" class="product-grid"></div>
+  <div id="searchEmpty" class="empty-state hidden">Không tìm thấy sản phẩm nào phù hợp.</div>
+</section>
+{% endblock %}

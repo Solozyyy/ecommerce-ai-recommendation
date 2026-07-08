@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install only FastAPI and httpx for proxy
+RUN pip install --no-cache-dir fastapi uvicorn httpx
+
+# Copy proxy script
+COPY proxy.py .
+
+# Expose port
+EXPOSE 8007
+
+# Run proxy
+CMD ["python", "-m", "uvicorn", "proxy:app", "--host", "0.0.0.0", "--port", "8007"]
